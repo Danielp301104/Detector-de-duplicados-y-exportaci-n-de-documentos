@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DupliCheck — Detector de Párrafos Duplicados</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- ========== STICKY HEADER ========== -->
+    <header class="site-header" id="siteHeader">
+        <div class="header-inner">
+            <div class="logo-area" id="logoArea" style="cursor:pointer;">
+                <div class="logo-icon">
+                    <i data-lucide="copy-check"></i>
+                </div>
+                <span class="logo-text">DupliCheck</span>
+            </div>
+            <nav class="main-nav" aria-label="Navegación principal">
+                <a href="#" class="nav-link active">Inicio</a>
+                <a href="#" class="nav-link">Funciones</a>
+                <a href="#" class="nav-link">Acerca de</a>
+                <a href="#" class="nav-link">Contacto</a>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggleBtn" title="Cambiar tema">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== UPLOAD STATUS BAR ========== -->
+    <div id="uploadStatus" class="upload-status" style="display:none;">
+        <div class="upload-meta"><span id="uploadFileName"></span> <span class="sep">•</span> <span id="uploadFileSize"></span></div>
+        <div class="upload-progress-track">
+            <div id="uploadProgressBar" class="upload-progress-bar" style="width:0%"></div>
+        </div>
+        <div id="uploadStatusText" class="helper-text">Esperando archivo...</div>
+    </div>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main>
+
+        <!-- ===== HERO SECTION (50/50 Grid) ===== -->
+        <section class="hero-section" id="heroSection">
+            <div class="hero-content">
+                <span class="hero-breadcrumb">DupliCheck — Herramienta Editorial</span>
+                <h1 class="hero-title">Detección Inteligente de<br>Contenido Duplicado</h1>
+                <p class="hero-description">
+                    Analiza documentos académicos, literarios y de investigación para identificar párrafos repetidos de forma local, segura y privada. Sin servidores, sin riesgos.
+                </p>
+
+                <!-- Upload zone integrated into hero -->
+                <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput')?.click()">
+                    <input type="file" id="fileInput" accept=".docx,.odt,.txt,.pdf" hidden>
+                    <div class="upload-content">
+                        <div class="upload-icon-wrapper">
+                            <i data-lucide="upload-cloud" class="upload-icon"></i>
+                        </div>
+                        <h3>Arrastra tu archivo aquí</h3>
+                        <p>Soporta <strong>.docx</strong>, <strong>.odt</strong>, <strong>.pdf</strong> y <strong>.txt</strong></p>
+                        <button class="btn btn-secondary btn-sm" id="addDocBtn" onclick="event.stopPropagation(); openAddDoc()" style="display:none;">
+                            <i data-lucide="file-plus"></i> Agregar otro documento
+                        </button>
+                        <button class="btn btn-primary" id="selectFileBtn">
+                            <i data-lucide="file-plus"></i> Seleccionar Archivo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hero-pagination">
+                    <span class="pagination-dot active"></span>
+                    <span class="pagination-dot"></span>
+                    <span class="pagination-dot"></span>
+                    <span class="pagination-dot"></span>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-image-wrapper">
+                    <div class="hero-book">
+                        <div class="book-page book-page-left">
+                            <div class="page-content">
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line short"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line short"></span>
+                            </div>
+                        </div>
+                        <div class="book-page book-page-right">
+                            <div class="page-content">
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line short"></span>
+                                <span class="page-line"></span>
+                                <span class="page-line"></span>
+                            </div>
+                        </div>
+                        <div class="book-spine"></div>
+                    </div>
+                    <div class="hero-float-icon float-icon-1">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <div class="hero-float-icon float-icon-2">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <div class="hero-float-icon float-icon-3">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Overlay (outside tool-section so it works when hero is visible) -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+                <p id="loadingText">Leyendo archivo...</p>
+                <p id="loadingSubText" class="loading-subtext"></p>
+            </div>
+        </div>
+
+        <!-- ===== FEATURES CARDS ROW ===== -->
+        <section class="features-section" id="featuresSection">
+            <div class="section-label">
+                <span class="label-line"></span>
+                <span class="label-text">Funcionalidades</span>
+                <span class="label-line"></span>
+            </div>
+            <div class="features-row">
+                <article class="feature-card">
+                    <div class="feature-card-image">
+                        <div class="feature-icon-circle">
+                            <i data-lucide="shield-check"></i>
+                        </div>
+                    </div>
+                    <div class="feature-card-body">
+                        <h3>100% Privado</h3>
+                        <p>Todo el procesamiento ocurre en tu navegador. Ningún dato sale de tu dispositivo.</p>
+                        <a href="#" class="feature-cta">
+                            Más información <span class="arrow">&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-card-image">
+                        <div class="feature-icon-circle">
+                            <i data-lucide="eye"></i>
+                        </div>
+                    </div>
+                    <div class="feature-card-body">
+                        <h3>Vista Interactiva</h3>
+                        <p>Navega por tu documento con resaltado visual de duplicados, contexto y comparaciones lado a lado.</p>
+                        <a href="#" class="feature-cta">
+                            Explorar <span class="arrow">&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-card-image">
+                        <div class="feature-icon-circle">
+                            <i data-lucide="zap"></i>
+                        </div>
+                    </div>
+                    <div class="feature-card-body">
+                        <h3>Análisis Instantáneo</h3>
+                        <p>Procesa documentos de Word, PDF, OpenOffice y texto plano en segundos con múltiples modos de análisis.</p>
+                        <a href="#" class="feature-cta">
+                            Ver modos <span class="arrow">&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ===== TOOL / WORKSPACE SECTION ===== -->
+        <section class="tool-section" id="toolSection" style="display:none;">
+            <div class="tool-grid">
+
+                <!-- Tool Main (70%) -->
+                <div class="tool-main" id="toolMain">
+
+                    <!-- Translation Panel -->
+                    <section class="translation-panel" id="translationPanel">
+                        <div class="translation-row">
+                            <label for="languageSelect">
+                                <i data-lucide="globe" style="width:14px;height:14px;"></i>
+                                <span>Traducir a</span>
+                            </label>
+                            <select id="languageSelect"></select>
+                            <button class="btn btn-primary btn-sm" id="translateBtn" disabled>
+                                <i data-lucide="globe"></i> Traducir
+                            </button>
+                            <button class="btn btn-outline btn-sm" id="restoreLanguageBtn" disabled>
+                                <i data-lucide="refresh-ccw"></i> Restaurar
+                            </button>
+                            <span class="lang-status" id="languageStatus">Idioma actual: Original</span>
+                        </div>
+                        <div class="translation-progress" id="translationProgress" style="display:none;">
+                            <div class="progress-track">
+                                <div id="translationProgressBar" class="progress-fill"></div>
+                            </div>
+                            <div class="progress-meta">
+                                <span id="translationProgressText">0/0</span>
+                                <span id="translationETA">ETA: 00:00</span>
+                                <span id="translationSpeed">Vel: 0.00 p/s</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Workspace layout -->
+                    <section class="workspace-layout" id="workspaceGrid" style="display:none;">
+
+                        <!-- Sidebar Toggle -->
+                        <button class="sidebar-float-toggle" id="sidebarToggle" title="Abrir menú">
+                            <i data-lucide="panel-left"></i>
+                        </button>
+
+                        <!-- Analysis Sidebar -->
+                        <aside class="analysis-sidebar" id="analysisSidebar">
+                            <div class="sidebar-header">
+                                <h3><i data-lucide="menu"></i> Funciones</h3>
+                                <button class="sidebar-minimize" id="sidebarMinimize" title="Minimizar">
+                                    <i data-lucide="chevron-left"></i>
+                                </button>
+                            </div>
+                            <nav class="sidebar-nav">
+                                <button class="sidebar-item home-btn" id="homeBtn" title="Volver al inicio">
+                                    <i data-lucide="home"></i>
+                                    <span>Inicio</span>
+                                </button>
+                                <div class="sidebar-divider"></div>
+                                <button class="sidebar-item active" data-view="viewer" title="Visualizador">
+                                    <i data-lucide="book-open"></i>
+                                    <span>Visualizador</span>
+                                </button>
+                                <button class="sidebar-item" data-view="duplicates" title="Duplicados">
+                                    <i data-lucide="copy"></i>
+                                    <span>Duplicados</span>
+                                </button>
+                                <button class="sidebar-item" data-view="stats" title="Estadísticas">
+                                    <i data-lucide="bar-chart-3"></i>
+                                    <span>Estadísticas</span>
+                                </button>
+                                <button class="sidebar-item" data-view="settings" title="Ajustes">
+                                    <i data-lucide="sliders"></i>
+                                    <span>Ajustes</span>
+                                </button>
+                                <button class="sidebar-item" data-view="shortcuts" title="Atajos">
+                                    <i data-lucide="keyboard"></i>
+                                    <span>Atajos</span>
+                                </button>
+                                <button class="sidebar-item" data-view="export" title="Exportar">
+                                    <i data-lucide="download"></i>
+                                    <span>Exportar</span>
+                                </button>
+                            </nav>
+                            <div class="sidebar-footer">
+                                <span id="sidebarFileName" class="sidebar-file-name">—</span>
+                            </div>
+                        </aside>
+
+                        <!-- Analysis Views -->
+                        <div class="analysis-main">
+                            <div class="analysis-view active" id="view-viewer">
+                                <div class="panel-column viewer-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="book-open"></i> Visualizador del Documento</h2>
+                                        <button class="btn-icon home-inline-btn" id="homeInlineBtn" title="Volver al inicio">
+                                            <i data-lucide="home"></i>
+                                        </button>
+                                        <div class="viewer-actions">
+                                            <div class="undo-redo-group">
+                                                <button class="btn-icon" id="undoBtn" title="Deshacer (Ctrl+Z)">
+                                                    <i data-lucide="undo-2"></i>
+                                                </button>
+                                                <button class="btn-icon" id="redoBtn" title="Rehacer (Ctrl+Shift+Z)">
+                                                    <i data-lucide="redo-2"></i>
+                                                </button>
+                                            </div>
+                                            <div class="search-bar">
+                                                <i data-lucide="search"></i>
+                                                <input type="text" id="searchInput" placeholder="Buscar... (Ctrl+F)" />
+                                                <span id="searchCount"></span>
+                                                <button class="btn-icon" id="searchPrevBtn" title="Anterior"><i data-lucide="chevron-up"></i></button>
+                                                <button class="btn-icon" id="searchNextBtn" title="Siguiente"><i data-lucide="chevron-down"></i></button>
+                                            </div>
+                                            <button class="btn-icon reading-mode-btn" id="readingModeBtn" title="Modo lectura">
+                                                <i data-lucide="book"></i>
+                                            </button>
+                                            <span class="file-name-badge" id="activeFileName">archivo.docx</span>
+                                            <div class="viewer-mode-selector">
+                                                <select id="viewerModeSelect">
+                                                    <option value="full" selected>Vista completa</option>
+                                                    <option value="simple">Solo texto</option>
+                                                    <option value="reading">Lectura</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body scrollable viewer-body" id="documentViewer"></div>
+                                    <div class="selection-bar" id="selectionBar" style="display:none;">
+                                        <span id="selectionText"></span>
+                                        <div class="selection-actions">
+                                            <button class="btn btn-outline btn-sm" id="clearSelectionBtn">
+                                                <i data-lucide="x"></i> Deseleccionar
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" id="deleteSelectedBtn">
+                                                <i data-lucide="trash-2"></i> Eliminar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="analysis-view" id="view-duplicates">
+                                <div class="panel-column dup-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="list-collapse"></i> Duplicados Detectados</h2>
+                                        <div class="dup-actions">
+                                            <button class="btn-icon" id="expandAllGroupsBtn" title="Expandir todo">
+                                                <i data-lucide="chevrons-down"></i>
+                                            </button>
+                                            <button class="btn-icon" id="collapseAllGroupsBtn" title="Colapsar todo">
+                                                <i data-lucide="chevrons-up"></i>
+                                            </button>
+                                            <button class="btn-icon" id="selectAllDuplicatesBtn" title="Seleccionar todos">
+                                                <i data-lucide="check-square"></i>
+                                            </button>
+                                            <button class="btn btn-outline btn-sm" id="exportReportBtn">
+                                                <i data-lucide="download"></i> Reporte
+                                            </button>
+                                            <button class="btn-icon" id="exportHtmlReportBtn" title="Reporte HTML">
+                                                <i data-lucide="file-code"></i>
+                                            </button>
+                                            <button class="btn-icon" id="showDiffBtn" title="Comparar" style="display:none;">
+                                                <i data-lucide="columns"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body scrollable" id="duplicatesList"></div>
+                                </div>
+                            </div>
+
+                            <div class="analysis-view" id="view-stats">
+                                <div class="panel-column stats-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="bar-chart-3"></i> Estadísticas</h2>
+                                    </div>
+                                    <div class="panel-body stats-grid-full" id="statsDashboard">
+                                        <div class="stat-card">
+                                            <div class="stat-icon info"><i data-lucide="align-left"></i></div>
+                                            <div class="stat-value" id="statTotalParagraphs">0</div>
+                                            <div class="stat-label">Párrafos Totales</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-icon warning"><i data-lucide="alert-triangle"></i></div>
+                                            <div class="stat-value" id="statDupParagraphs">0</div>
+                                            <div class="stat-label">Repetidos</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-icon danger"><i data-lucide="layers"></i></div>
+                                            <div class="stat-value" id="statDupGroups">0</div>
+                                            <div class="stat-label">Grupos Duplicados</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-icon success"><i data-lucide="percent"></i></div>
+                                            <div class="stat-value" id="statDupRate">0%</div>
+                                            <div class="stat-label">Tasa de Duplicidad</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-icon info"><i data-lucide="file-text"></i></div>
+                                            <div class="stat-value" id="statTotalWords">0</div>
+                                            <div class="stat-label">Palabras Totales</div>
+                                        </div>
+                                        <div class="stat-card">
+                                            <div class="stat-icon success"><i data-lucide="trash-2"></i></div>
+                                            <div class="stat-value" id="statSavedWords">0</div>
+                                            <div class="stat-label">Palabras Ahorradas</div>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="dupChart" style="max-height:250px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="analysis-view" id="view-settings">
+                                <div class="panel-column settings-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="sliders"></i> Ajustes</h2>
+                                    </div>
+                                    <div class="panel-body settings-body">
+                                        <div class="setting-item">
+                                            <label for="minWords">Palabras Mínimas</label>
+                                            <input type="number" id="minWords" value="5" min="1" max="100">
+                                        </div>
+                                        <div class="setting-item">
+                                            <label for="matchMode">Método de Comparación</label>
+                                            <select id="matchMode">
+                                                <option value="normalized" selected>Normalizado</option>
+                                                <option value="exact">Exacto</option>
+                                                <option value="fuzzy">Difuso</option>
+                                                <option value="ngram">N-gramas</option>
+                                            </select>
+                                        </div>
+                                        <div class="setting-item" id="similarityThresholdGroup" style="display:none;">
+                                            <label for="similarityThreshold">Umbral de Similitud</label>
+                                            <div class="range-wrapper">
+                                                <input type="range" id="similarityThreshold" min="50" max="99" value="75">
+                                                <span id="similarityThresholdValue">75%</span>
+                                            </div>
+                                        </div>
+                                        <div class="setting-item">
+                                            <label for="txtSeparator">Separador (TXT)</label>
+                                            <select id="txtSeparator">
+                                                <option value="double" selected>Párrafos</option>
+                                                <option value="single">Línea por línea</option>
+                                            </select>
+                                        </div>
+                                        <div class="setting-item">
+                                            <label for="citationsOnly">
+                                                Modo solo citas
+                                                <span class="switch">
+                                                    <input type="checkbox" id="citationsOnly">
+                                                    <span class="switch-slider"></span>
+                                                </span>
+                                            </label>
+                                        </div>
+                                        <div class="settings-actions">
+                                            <button class="btn btn-primary btn-block" id="reanalyzeBtn" disabled>
+                                                <i data-lucide="refresh-cw"></i> Reanalizar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="analysis-view" id="view-shortcuts">
+                                <div class="panel-column shortcuts-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="keyboard"></i> Atajos de Teclado</h2>
+                                    </div>
+                                    <div class="panel-body shortcuts-body">
+                                        <div class="shortcut-row"><kbd>Ctrl+O</kbd><span>Abrir archivo</span></div>
+                                        <div class="shortcut-row"><kbd>Ctrl+E</kbd><span>Exportar .txt</span></div>
+                                        <div class="shortcut-row"><kbd>Ctrl+M</kbd><span>Exportar .md</span></div>
+                                        <div class="shortcut-row"><kbd>R</kbd><span>Reanalizar</span></div>
+                                        <div class="shortcut-row"><kbd>Supr</kbd><span>Eliminar selección</span></div>
+                                        <div class="shortcut-row"><kbd>Esc</kbd><span>Limpiar selección</span></div>
+                                        <div class="shortcut-row"><kbd>Ctrl+Z</kbd><span>Deshacer</span></div>
+                                        <div class="shortcut-row"><kbd>Ctrl+Shift+Z</kbd><span>Rehacer</span></div>
+                                        <div class="shortcut-row"><kbd>Ctrl+F</kbd><span>Buscar</span></div>
+                                        <div class="shortcut-row"><kbd>Ctrl+Shift+R</kbd><span>Modo lectura</span></div>
+                                        <div class="shortcut-row"><kbd>?</kbd><span>Ayuda</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="analysis-view" id="view-export">
+                                <div class="panel-column export-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="download"></i> Exportar</h2>
+                                    </div>
+                                    <div class="panel-body export-body">
+                                        <p class="helper-text">Exporta el documento limpio o un reporte interactivo.</p>
+                                        <button class="btn btn-outline btn-block" id="exportHtmlReportBtn2">
+                                            <i data-lucide="file-code"></i> Reporte HTML
+                                        </button>
+                                        <button class="btn btn-outline btn-block" id="exportMdBtn">
+                                            <i data-lucide="file-text"></i> Markdown (.md)
+                                        </button>
+                                        <hr>
+                                        <div class="export-btn-group">
+                                            <button class="btn btn-outline btn-block" id="exportTxtBtn">
+                                                <i data-lucide="file"></i> Texto Plano (.txt)
+                                            </button>
+                                            <button class="btn btn-outline btn-block" id="exportDocxBtn">
+                                                <i data-lucide="file-text"></i> Word (.docx)
+                                            </button>
+                                            <button class="btn btn-outline btn-block" id="exportOdtBtn">
+                                                <i data-lucide="file"></i> OpenDocument (.odt)
+                                            </button>
+                                            <button class="btn btn-outline btn-block" id="exportPdfBtn">
+                                                <i data-lucide="file"></i> PDF (.pdf)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Empty State -->
+                    <section class="empty-state" id="emptyState">
+                        <div class="empty-icon-wrapper">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                        <h2>Ningún documento cargado</h2>
+                        <p>Sube un archivo de Word, PDF, OpenOffice o texto plano para analizar la presencia de párrafos repetidos de forma 100% segura y privada en tu navegador.</p>
+                        <div class="features-preview">
+                            <span class="feature-pill">
+                                <i data-lucide="shield-check"></i> 100% Privado
+                            </span>
+                            <span class="feature-pill">
+                                <i data-lucide="eye"></i> Vista interactiva
+                            </span>
+                            <span class="feature-pill">
+                                <i data-lucide="zap"></i> Instantáneo
+                            </span>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Tool Sidebar (30%) — Widgets -->
+                <aside class="tool-sidebar" id="toolSidebar">
+                    <div class="widget">
+                        <h4 class="widget-title">Documento activo</h4>
+                        <div class="widget-doc-info">
+                            <i data-lucide="file-text"></i>
+                            <span id="sidebarFileNameWidget" class="widget-file-name">—</span>
+                        </div>
+                    </div>
+
+                    <div class="widget">
+                        <h4 class="widget-title">Acceso rápido</h4>
+                        <ul class="widget-links">
+                            <li><a href="#" onclick="switchView('viewer'); return false;"><i data-lucide="book-open"></i> Visualizador</a></li>
+                            <li><a href="#" onclick="switchView('duplicates'); return false;"><i data-lucide="copy"></i> Duplicados</a></li>
+                            <li><a href="#" onclick="switchView('stats'); return false;"><i data-lucide="bar-chart-3"></i> Estadísticas</a></li>
+                            <li><a href="#" onclick="switchView('export'); return false;"><i data-lucide="download"></i> Exportar</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="widget">
+                        <h4 class="widget-title">Síguenos</h4>
+                        <div class="widget-social">
+                            <a href="#" class="social-link" title="GitHub"><i data-lucide="github"></i></a>
+                            <a href="#" class="social-link" title="Twitter"><i data-lucide="twitter"></i></a>
+                            <a href="#" class="social-link" title="LinkedIn"><i data-lucide="linkedin"></i></a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>DupliCheck &copy; 2026 — Análisis local de contenido duplicado para investigadores, escritores y estudiantes.</p>
+        </div>
+    </footer>
+
+    <!-- ========== DIFF OVERLAY ========== -->
+    <div class="diff-overlay" id="diffOverlay">
+        <div class="diff-modal">
+            <div class="diff-modal-header">
+                <h3><i data-lucide="columns"></i> Comparación</h3>
+                <button class="diff-close-btn" onclick="closeDiffView()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="diff-container" id="diffContainer">
+                <div class="diff-side" id="diffSideA"></div>
+                <div class="diff-side" id="diffSideB"></div>
+            </div>
+            <div class="diff-similarity-score" id="diffScore"></div>
+        </div>
+    </div>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script src="translation.js"></script>
+    <script src="fileHandlers.js"></script>
+    <script src="render.js"></script>
+    <script src="app.js"></script>
+    <script src="selection.js"></script>
+    <script src="shortcuts.js"></script>
+    <script src="export.js"></script>
+</body>
+</html>

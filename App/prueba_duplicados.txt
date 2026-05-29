@@ -1,0 +1,11 @@
+Este es el primer párrafo de prueba. Sirve para ver cómo la aplicación carga los archivos de texto plano (.txt). Contiene suficiente cantidad de palabras para superar el límite por defecto de 5 palabras del analizador.
+
+Este es un párrafo intermedio que no se repite en ningún otro lugar. Es único y especial. Tiene longitud media y sirve para dar contraste entre los párrafos repetidos.
+
+Este es el párrafo repetido. Es exactamente igual en ambos lugares. Contiene suficiente información y palabras para demostrar cómo la aplicación agrupa y resalta los duplicados. Si lees esto dos veces es porque el programa está funcionando correctamente.
+
+Este es otro párrafo único que está puesto aquí para separar las ocurrencias. Su contenido habla sobre lo bonita que es la interfaz en modo oscuro y cómo ayuda a no cansar la vista mientras escribes.
+
+Este es el párrafo repetido. Es exactamente igual en ambos lugares. Contiene suficiente información y palabras para demostrar cómo la aplicación agrupa y resalta los duplicados. Si lees esto dos veces es porque el programa está funcionando correctamente.
+
+Este es el párrafo final del documento. Sirve para cerrar la prueba de detección de párrafos duplicados en archivos de texto.
