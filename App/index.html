@@ -267,6 +267,10 @@
                                     <i data-lucide="keyboard"></i>
                                     <span>Atajos</span>
                                 </button>
+                                <button class="sidebar-item" data-view="versions" title="Versiones">
+                                    <i data-lucide="camera"></i>
+                                    <span>Versiones</span>
+                                </button>
                                 <button class="sidebar-item" data-view="export" title="Exportar">
                                     <i data-lucide="download"></i>
                                     <span>Exportar</span>
@@ -302,6 +306,12 @@
                                                 <button class="btn-icon" id="searchPrevBtn" title="Anterior"><i data-lucide="chevron-up"></i></button>
                                                 <button class="btn-icon" id="searchNextBtn" title="Siguiente"><i data-lucide="chevron-down"></i></button>
                                             </div>
+                                            <button class="btn-icon" id="copyDocBtn" title="Copiar documento">
+                                                <i data-lucide="clipboard"></i>
+                                            </button>
+                                            <button class="btn-icon" id="saveVersionBtn" title="Guardar versión">
+                                                <i data-lucide="save"></i>
+                                            </button>
                                             <button class="btn-icon reading-mode-btn" id="readingModeBtn" title="Modo lectura">
                                                 <i data-lucide="book"></i>
                                             </button>
@@ -311,6 +321,7 @@
                                                     <option value="full" selected>Vista completa</option>
                                                     <option value="simple">Solo texto</option>
                                                     <option value="reading">Lectura</option>
+                                                    <option value="cards">Tarjetas</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -344,6 +355,9 @@
                                             <button class="btn-icon" id="selectAllDuplicatesBtn" title="Seleccionar todos">
                                                 <i data-lucide="check-square"></i>
                                             </button>
+                                            <button class="btn btn-danger btn-sm" id="deleteAllDuplicatesBtn">
+                                                <i data-lucide="trash-2"></i> Eliminar todos los duplicados
+                                            </button>
                                             <button class="btn btn-outline btn-sm" id="exportReportBtn">
                                                 <i data-lucide="download"></i> Reporte
                                             </button>
@@ -363,6 +377,9 @@
                                 <div class="panel-column stats-panel-full">
                                     <div class="panel-header">
                                         <h2><i data-lucide="bar-chart-3"></i> Estadísticas</h2>
+                                        <button class="btn btn-outline btn-sm" id="generateSummaryBtn">
+                                            <i data-lucide="align-left"></i> Generar resumen
+                                        </button>
                                     </div>
                                     <div class="panel-body stats-grid-full" id="statsDashboard">
                                         <div class="stat-card">
@@ -398,6 +415,10 @@
                                     </div>
                                     <div class="chart-container">
                                         <canvas id="dupChart" style="max-height:250px;"></canvas>
+                                    </div>
+                                    <div class="heat-map-container" id="heatMapContainer">
+                                        <h4 class="heat-map-title"><i data-lucide="grid"></i> Mapa de duplicados</h4>
+                                        <div class="heat-map-grid" id="heatMapGrid"></div>
                                     </div>
                                 </div>
                             </div>
@@ -444,6 +465,24 @@
                                                 </span>
                                             </label>
                                         </div>
+                                        <div class="setting-item">
+                                            <label for="soundEnabled">
+                                                Sonido al completar
+                                                <span class="switch">
+                                                    <input type="checkbox" id="soundEnabled" checked>
+                                                    <span class="switch-slider"></span>
+                                                </span>
+                                            </label>
+                                        </div>
+                                        <div class="setting-item">
+                                            <label for="dndEnabled">
+                                                No molestar
+                                                <span class="switch">
+                                                    <input type="checkbox" id="dndEnabled">
+                                                    <span class="switch-slider"></span>
+                                                </span>
+                                            </label>
+                                        </div>
                                         <div class="settings-actions">
                                             <button class="btn btn-primary btn-block" id="reanalyzeBtn" disabled>
                                                 <i data-lucide="refresh-cw"></i> Reanalizar
@@ -474,6 +513,20 @@
                                 </div>
                             </div>
 
+                            <div class="analysis-view" id="view-versions">
+                                <div class="panel-column versions-panel-full">
+                                    <div class="panel-header">
+                                        <h2><i data-lucide="camera"></i> Versiones</h2>
+                                        <button class="btn btn-outline btn-sm" id="saveVersionSnapshotBtn">
+                                            <i data-lucide="save"></i> Guardar versión
+                                        </button>
+                                    </div>
+                                    <div class="panel-body versions-body" id="versionsList">
+                                        <p class="helper-text">No hay versiones guardadas aún.</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="analysis-view" id="view-export">
                                 <div class="panel-column export-panel-full">
                                     <div class="panel-header">
@@ -500,6 +553,19 @@
                                             </button>
                                             <button class="btn btn-outline btn-block" id="exportPdfBtn">
                                                 <i data-lucide="file"></i> PDF (.pdf)
+                                            </button>
+                                            <button class="btn btn-outline btn-block" id="exportCsvBtn">
+                                                <i data-lucide="download"></i> CSV con metadatos (.csv)
+                                            </button>
+                                            <hr>
+                                            <button class="btn btn-outline btn-block" id="printDocBtn">
+                                                <i data-lucide="printer"></i> Imprimir
+                                            </button>
+                                            <button class="btn btn-outline btn-block" id="openGoogleDocsBtn">
+                                                <i data-lucide="external-link"></i> Abrir en Google Docs
+                                            </button>
+                                            <button class="btn btn-outline btn-block" id="openWordOnlineBtn">
+                                                <i data-lucide="external-link"></i> Abrir en Word Online
                                             </button>
                                         </div>
                                     </div>
@@ -553,9 +619,24 @@
                     <div class="widget">
                         <h4 class="widget-title">Síguenos</h4>
                         <div class="widget-social">
-                            <a href="#" class="social-link" title="GitHub"><i data-lucide="github"></i></a>
-                            <a href="#" class="social-link" title="Twitter"><i data-lucide="twitter"></i></a>
-                            <a href="#" class="social-link" title="LinkedIn"><i data-lucide="linkedin"></i></a>
+                            <a href="#" class="social-link" title="Instagram">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+                            </a>
+                            <a href="#" class="social-link" title="TikTok">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><line x1="17" y1="4" x2="17" y2="9"/></svg>
+                            </a>
+                            <a href="#" class="social-link" title="WhatsApp">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+                            </a>
+                            <a href="#" class="social-link" title="GitHub">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.58.68.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z"/></svg>
+                            </a>
+                            <a href="#" class="social-link" title="Twitter">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+                            </a>
+                            <a href="#" class="social-link" title="LinkedIn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                            </a>
                         </div>
                     </div>
                 </aside>
@@ -563,6 +644,33 @@
         </section>
 
     </main>
+
+    <!-- ========== SUMMARY OVERLAY ========== -->
+    <div class="summary-overlay" id="summaryOverlay">
+        <div class="summary-modal">
+            <div class="summary-modal-header">
+                <h3><i data-lucide="align-left"></i> Resumen del documento</h3>
+                <div class="summary-actions">
+                    <button class="btn btn-outline btn-sm" id="copySummaryBtn">
+                        <i data-lucide="clipboard"></i> Copiar
+                    </button>
+                    <button class="summary-close-btn" id="summaryCloseBtn"><i data-lucide="x"></i></button>
+                </div>
+            </div>
+            <div class="summary-modal-body" id="summaryContent">
+                <p class="helper-text">Generando resumen...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== STATUS BAR ========== -->
+    <div class="status-bar" id="statusBar" style="display:none;">
+        <span id="statusBarWords">Palabras: 0</span>
+        <span class="status-sep">|</span>
+        <span id="statusBarChars">Caracteres: 0</span>
+        <span class="status-sep">|</span>
+        <span id="statusBarParas">Párrafos: 0</span>
+    </div>
 
     <!-- ========== FOOTER ========== -->
     <footer class="site-footer">
@@ -586,12 +694,219 @@
         </div>
     </div>
 
+    <!-- ========== ABOUT OVERLAY ========== -->
+    <div class="about-overlay" id="aboutOverlay">
+        <div class="about-modal">
+            <div class="about-modal-header">
+                <h2><i data-lucide="info"></i> Acerca de DupliCheck</h2>
+                <button class="about-close-btn" id="aboutCloseBtn" title="Cerrar"><i data-lucide="x"></i></button>
+            </div>
+            <div class="about-modal-body">
+                <div class="about-section">
+                    <h3><i data-lucide="sparkles"></i> Funciones</h3>
+                    <p class="about-sub">DupliCheck ofrece un conjunto completo de herramientas para el análisis y limpieza de documentos:</p>
+                    <ul class="about-features-list">
+                        <li><i data-lucide="copy-check"></i> <strong>Detección de duplicados</strong> — Identifica párrafos repetidos con 4 modos de análisis: exacto, normalizado, difuso y n-gramas.</li>
+                        <li><i data-lucide="file-text"></i> <strong>Soporte multi-formato</strong> — Lee archivos DOCX, ODT, PDF y TXT sin necesidad de conversiones.</li>
+                        <li><i data-lucide="book-open"></i> <strong>Visualizador interactivo</strong> — Navega el documento con resaltado visual de duplicados y contexto.</li>
+                        <li><i data-lucide="edit-3"></i> <strong>Edición en línea</strong> — Edita párrafos directamente desde el visor con deshacer/rehacer.</li>
+                        <li><i data-lucide="globe"></i> <strong>Traducción integrada</strong> — Traduce el documento a múltiples idiomas sin salir de la app.</li>
+                        <li><i data-lucide="download"></i> <strong>Exportación versátil</strong> — Exporta a TXT, Markdown, DOCX, ODT, PDF y reporte HTML.</li>
+                        <li><i data-lucide="bar-chart-3"></i> <strong>Estadísticas detalladas</strong> — Visualiza métricas como tasa de duplicidad, palabras ahorradas y grupos.</li>
+                        <li><i data-lucide="columns"></i> <strong>Comparación lado a lado</strong> — Compara dos párrafos con resaltado de diferencias.</li>
+                        <li><i data-lucide="book"></i> <strong>Modo lectura</strong> — Vista limpia y sin distracciones para leer el documento.</li>
+                        <li><i data-lucide="search"></i> <strong>Búsqueda en documento</strong> — Localiza texto rápidamente con resaltado y navegación.</li>
+                        <li><i data-lucide="undo-2"></i> <strong>Historial de cambios</strong> — Deshace y rehace modificaciones con hasta 50 niveles de profundidad.</li>
+                        <li><i data-lucide="file-plus"></i> <strong>Multi-documento</strong> — Combina varios archivos en un mismo análisis.</li>
+                        <li><i data-lucide="shield-check"></i> <strong>100% privado</strong> — Todo el procesamiento ocurre en tu navegador. Ningún dato sale de tu dispositivo.</li>
+                        <li><i data-lucide="sun"></i> <strong>Tema claro/oscuro</strong> — Adapta la interfaz a tu preferencia visual.</li>
+                        <li><i data-lucide="keyboard"></i> <strong>Atajos de teclado</strong> — Accede rápidamente a todas las funciones sin usar el ratón.</li>
+                    </ul>
+                </div>
+
+                <div class="about-section">
+                    <h3><i data-lucide="info"></i> Acerca de la App</h3>
+                    <p><strong>DupliCheck</strong> es una herramienta editorial de código abierto diseñada para ayudar a investigadores, escritores, estudiantes y profesionales a detectar y gestionar contenido duplicado en sus documentos. Todo el procesamiento se realiza de forma local, garantizando la privacidad total de tus datos.</p>
+                    <p class="about-p">Ya sea que estés revisando una tesis, un artículo académico, un informe o una novela, DupliCheck te ofrece las herramientas necesarias para mantener tu documento limpio y original.</p>
+                    <p class="about-p">Versión 1.0 — Licencia MIT.</p>
+                </div>
+
+                    <div class="about-section">
+                    <h3><i data-lucide="user"></i> Desarrollador</h3>
+                    <p>DupliCheck fue desarrollado por <strong>Daniel</strong>, un apasionado del software y las herramientas que facilitan el trabajo creativo y académico.</p>
+                    <p class="about-p">Si tienes preguntas, sugerencias o simplemente quieres conectar, no dudes en contactarme a través de mis redes sociales.</p>
+                    <div class="about-social">
+                        <a href="#" class="social-link about-social-link" title="Instagram">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="TikTok">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><line x1="17" y1="4" x2="17" y2="9"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="WhatsApp">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="GitHub">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.58.68.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="Twitter">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="LinkedIn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="about-section about-section-contact">
+                    <h3><i data-lucide="send"></i> Contacto</h3>
+                    <p>¿Tienes alguna pregunta o sugerencia? No dudes en escribirme. Estoy abierto a colaboraciones, feedback y nuevas ideas.</p>
+                    <div class="about-contact-info">
+                        <a href="#" class="about-contact-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <span>danielfaundez2024@.com</span>
+                        </a>
+                    </div>
+                    <div class="about-social">
+                        <a href="#" class="social-link about-social-link" title="Instagram">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="TikTok">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/><line x1="17" y1="4" x2="17" y2="9"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="WhatsApp">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="GitHub">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.58.68.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="Twitter">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+                        </a>
+                        <a href="#" class="social-link about-social-link" title="LinkedIn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TUTORIAL OVERLAY ========== -->
+    <div class="tutorial-overlay" id="tutorialOverlay">
+        <div class="tutorial-modal">
+            <div class="tutorial-modal-header">
+                <h2><i data-lucide="book-open"></i> Cómo usar DupliCheck</h2>
+                <button class="tutorial-close-btn" id="tutorialCloseBtn" title="Cerrar"><i data-lucide="x"></i></button>
+            </div>
+            <div class="tutorial-modal-body">
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">1</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="upload-cloud"></i> Sube tu documento</h3>
+                        <p>Arrastra un archivo directamente a la zona de carga o haz clic en <strong>"Seleccionar Archivo"</strong> para elegirlo desde tu computadora. DupliCheck soporta archivos <strong>DOCX</strong>, <strong>ODT</strong>, <strong>PDF</strong> y <strong>TXT</strong>.</p>
+                        <p class="tutorial-tip">Todo el procesamiento ocurre en tu navegador. Ningún dato sale de tu dispositivo — 100% privado.</p>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">2</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="copy"></i> Revisa los duplicados</h3>
+                        <p>Ve a la sección <strong>"Duplicados"</strong> en el menú lateral izquierdo. Aquí verás todos los grupos de párrafos repetidos agrupados, ordenados por cantidad de repeticiones.</p>
+                        <p>Haz clic en cada grupo para expandirlo y ver el contexto de cada ocurrencia. Puedes navegar directamente al párrafo haciendo clic en su etiqueta.</p>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">3</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="edit-3"></i> Edita y limpia</h3>
+                        <p>En el <strong>"Visualizador"</strong>, haz <strong>doble clic</strong> sobre cualquier párrafo para editarlo directamente. Usa la casilla de verificación para seleccionar párrafos y elimínalos con el botón <strong>"Eliminar"</strong>.</p>
+                        <p>También puedes usar el botón <strong>"Conservar uno"</strong> dentro de cada grupo duplicado para eliminar automáticamente todas las repeticiones y quedarte solo con la primera ocurrencia.</p>
+                        <p class="tutorial-tip">Usa <kbd>Ctrl+Z</kbd> para deshacer cambios y <kbd>Ctrl+Shift+Z</kbd> para rehacer.</p>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">4</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="sliders"></i> Ajusta el análisis</h3>
+                        <p>En la sección <strong>"Ajustes"</strong> puedes configurar cómo se detectan los duplicados:</p>
+                        <ul class="tutorial-settings-list">
+                            <li><strong>Palabras Mínimas</strong> — Ignora párrafos muy cortos (por defecto 5 palabras).</li>
+                            <li><strong>Método de Comparación</strong> — Elige entre <em>Exacto</em>, <em>Normalizado</em>, <em>Difuso</em> o <em>N-gramas</em>.</li>
+                            <li><strong>Umbral de Similitud</strong> — Ajusta qué tan similares deben ser dos párrafos para considerarse duplicados (modos Difuso y N-gramas).</li>
+                            <li><strong>Modo solo citas</strong> — Detecta únicamente citas duplicadas (ideal para trabajos académicos).</li>
+                        </ul>
+                        <p>Después de cambiar la configuración, haz clic en <strong>"Reanalizar"</strong> para aplicar los nuevos parámetros.</p>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">5</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="bar-chart-3"></i> Analiza estadísticas</h3>
+                        <p>Ve a <strong>"Estadísticas"</strong> para obtener una visión general de tu documento:</p>
+                        <ul class="tutorial-settings-list">
+                            <li><strong>Párrafos Totales</strong> y <strong>Palabras Totales</strong> — Dimensiones del documento.</li>
+                            <li><strong>Repetidos</strong> y <strong>Grupos Duplicados</strong> — Cuánto contenido está duplicado.</li>
+                            <li><strong>Tasa de Duplicidad</strong> — Porcentaje del documento que es redundante.</li>
+                            <li><strong>Palabras Ahorradas</strong> — Cuántas palabras eliminarías al limpiar los duplicados.</li>
+                        </ul>
+                        <p>El gráfico de barras visualiza la distribución de repeticiones por grupo.</p>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">6</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="columns"></i> Compara párrafos</h3>
+                        <p>Dentro de cada grupo duplicado, usa el botón <strong>"Comparar"</strong> para ver dos párrafos lado a lado. Las palabras añadidas, eliminadas y coincidentes se resaltan con colores para facilitar la revisión.</p>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">7</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="download"></i> Exporta tu trabajo</h3>
+                        <p>En la sección <strong>"Exportar"</strong> puedes descargar tu documento limpio en varios formatos:</p>
+                        <ul class="tutorial-settings-list">
+                            <li><strong>Reporte HTML</strong> — Un informe interactivo con todos los duplicados detectados.</li>
+                            <li><strong>Markdown (.md)</strong> — Ideal para documentación y plataformas de escritura.</li>
+                            <li><strong>Texto Plano (.txt)</strong>, <strong>Word (.docx)</strong>, <strong>OpenDocument (.odt)</strong>, <strong>PDF (.pdf)</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <div class="tutorial-step-num">8</div>
+                    <div class="tutorial-step-content">
+                        <h3><i data-lucide="zap"></i> Funciones adicionales</h3>
+                        <p>DupliCheck incluye más herramientas para mejorar tu experiencia:</p>
+                        <ul class="tutorial-settings-list">
+                            <li><i data-lucide="globe"></i> <strong>Traducción</strong> — Traduce todo el documento a más de 30 idiomas.</li>
+                            <li><i data-lucide="book"></i> <strong>Modo Lectura</strong> — Vista limpia y sin distracciones para leer cómodamente.</li>
+                            <li><i data-lucide="search"></i> <strong>Búsqueda</strong> — Presiona <kbd>Ctrl+F</kbd> para buscar texto en el documento.</li>
+                            <li><i data-lucide="keyboard"></i> <strong>Atajos</strong> — Presiona <kbd>?</kbd> para ver todos los atajos de teclado disponibles.</li>
+                            <li><i data-lucide="file-plus"></i> <strong>Multi-documento</strong> — Después de cargar un archivo, usa "Agregar otro documento" para combinar varios.</li>
+                            <li><i data-lucide="sun"></i> <strong>Tema</strong> — Cambia entre tema claro y oscuro con el botón del encabezado.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tutorial-footer">
+                    <p>¿Listo para empezar? Arrastra tu primer archivo o haz clic en <strong>"Seleccionar Archivo"</strong> en la página principal.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ========== SCRIPTS ========== -->
     <script src="translation.js"></script>
     <script src="fileHandlers.js"></script>
+    <script src="selection.js"></script>
     <script src="render.js"></script>
     <script src="app.js"></script>
-    <script src="selection.js"></script>
     <script src="shortcuts.js"></script>
     <script src="export.js"></script>
 </body>

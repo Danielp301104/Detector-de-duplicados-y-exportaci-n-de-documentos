@@ -277,11 +277,14 @@ function renderDocumentViewer() {
         }
     } catch (e) { console.warn('Error building indexToGroupMap:', e); }
 
+    const isCardMode = viewerMode === 'cards';
+
     paragraphs.forEach((p, idx) => {
         if (!p || typeof p.text !== 'string') return;
         try {
             const pElement = document.createElement('div');
             pElement.className = 'viewer-p';
+            if (isCardMode) pElement.classList.add('card-mode');
             if (p.type === 'heading') pElement.classList.add('heading');
             pElement.id = `viewer-p-${idx}`;
             
@@ -323,6 +326,22 @@ function renderDocumentViewer() {
                 });
                 pElement.appendChild(navBtn);
             }
+
+            // Comment button
+            const commentBtn = document.createElement('button');
+            commentBtn.className = 'comment-btn';
+            commentBtn.innerHTML = '<i data-lucide="message-square" style="width:10px;height:10px;"></i><span class="comment-badge"></span>';
+            commentBtn.dataset.idx = idx;
+            commentBtn.title = 'Añadir comentario';
+            if (typeof paragraphComments !== 'undefined' && paragraphComments[idx]) {
+                commentBtn.classList.add('has-comment');
+                commentBtn.title = 'Editar comentario';
+            }
+            commentBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (typeof toggleComment === 'function') toggleComment(idx);
+            });
+            pElement.appendChild(commentBtn);
 
             if (p.type === 'table') {
                 const tableWrapper = document.createElement('div');
